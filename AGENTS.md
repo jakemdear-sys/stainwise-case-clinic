@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Game rules (costs, budget, scoring) live in `src/lib/game.ts`, shared by browser and server; tests in `src/test/game.test.ts`. Why: one source for the economy.
+- Answer keys (`case_answer_keys`) are read only on the server with the admin client, after the caller is verified; never send them to the browser before sign-out. Why: residents must not see answers.
+- Resident pages live under `src/routes/_authenticated/` (client-only gate); sign-in is `/auth`. Why: sessions live in the browser.
+- The Case Builder is guarded by the shared `ADMIN_PASSWORD` plus an encrypted cookie (`src/lib/admin.server.ts`); every admin server function calls `requireAdmin()`. Why: the owner chose one shared password, no admin accounts.
+- Case images sit in the private `case-images` bucket and reach the browser as signed URLs; uploads go through one-time signed upload slots. Why: the workspace blocks public files.
+- Shared query options are in `src/lib/queries.ts`. Why: loaders, components and invalidation use the same keys.
